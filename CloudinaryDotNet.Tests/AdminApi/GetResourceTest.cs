@@ -184,5 +184,54 @@ namespace CloudinaryDotNet.Tests.AdminApi
             Assert.IsNull(result.Info.Ocr.AdvOcr.Data);
             Assert.AreEqual("Failed to process request", result.Info.Ocr.AdvOcr.ErrorMessage);
         }
+
+        [Test]
+        public void TestGetResourceCreatedAt_KeepsTimeZoneAsSent()
+        {
+            var responseData = CommonJsonPrefix
+                .Replace("REPLACE_PUBLIC_ID", "created_at_test_id")
+                + CommonJsonSuffix;
+
+            var localCloudinaryMock = new MockedCloudinary(responseData);
+            var result = localCloudinaryMock.GetResource("created_at_test_id");
+
+            Assert.AreEqual("2025-02-11T21:22:39Z", result.CreatedAt);
+        }
+
+        [TestCase("2025-03-01T10:00:00Z")]
+        [TestCase("2025-03-01T10:00:00+00:00")]
+        [TestCase("2025-03-01T12:00:00+02:00")]
+        public void TestGetResourceLastUpdated_ParsesUpdatedAtInEveryOffset(string updatedAt)
+        {
+            var result = GetResourceWithUpdatedAt(updatedAt);
+
+            Assert.AreEqual(new System.DateTime(2025, 3, 1, 10, 0, 0, System.DateTimeKind.Utc), result.LastUpdated.UpdatedAt.ToUniversalTime());
+        }
+
+        [Test]
+        public void TestGetResourceJsonObj_KeepsDateTextAsSent()
+        {
+            const string updatedAt = "2025-03-01T10:00:00Z";
+
+            var result = GetResourceWithUpdatedAt(updatedAt);
+
+            Assert.AreEqual(updatedAt, result.JsonObj["last_updated"]["updated_at"].ToString());
+        }
+
+        private static GetResourceResult GetResourceWithUpdatedAt(string updatedAt)
+        {
+            var responseData = @"
+            {
+              ""public_id"": ""last_updated_test_id"",
+              ""created_at"": ""2025-02-11T21:22:39Z"",
+              ""last_updated"": {
+                ""updated_at"": ""REPLACE_UPDATED_AT""
+              }
+            }".Replace("REPLACE_UPDATED_AT", updatedAt);
+
+            var localCloudinaryMock = new MockedCloudinary(responseData);
+
+            return localCloudinaryMock.GetResource("last_updated_test_id");
+        }
     }
 }

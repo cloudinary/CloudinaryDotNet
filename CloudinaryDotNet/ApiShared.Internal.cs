@@ -254,7 +254,10 @@
             try
             {
                 using var streamReader = new StreamReader(s);
-                using var jsonReader = new JsonTextReader(streamReader);
+                using var jsonReader = new JsonTextReader(streamReader)
+                {
+                    DateParseHandling = DateParseHandling.None,
+                };
                 var jsonObj = JToken.Load(jsonReader);
                 var serializer = new JsonSerializer();
                 serializer.Converters.Add(new SafeBooleanConverter());

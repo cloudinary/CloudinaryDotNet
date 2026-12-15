@@ -152,6 +152,31 @@ namespace CloudinaryDotNet.Tests.SearchApi
         }
 
         [Test]
+        public void TestCreatedAtKeepsTimeZoneAsSent()
+        {
+            const string createdAt = "2026-05-10T12:40:00+00:00";
+
+            var responseJson = JsonConvert.SerializeObject(new
+            {
+                total_count = 1,
+                time = 10,
+                resources = new[]
+                {
+                    new
+                    {
+                        public_id  = "created_at_test_id",
+                        created_at = createdAt,
+                    }
+                }
+            });
+
+            var cloudinary = new MockedCloudinary(responseJson);
+            var result = cloudinary.Search().Execute();
+
+            Assert.AreEqual(createdAt, result.Resources.First().CreatedAt);
+        }
+
+        [Test]
         public void TestCreatedByAccessKeyOnlyDeserializes()
         {
             const string accessKey = "987654321098765";
