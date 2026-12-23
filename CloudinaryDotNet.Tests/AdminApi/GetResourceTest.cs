@@ -184,5 +184,69 @@ namespace CloudinaryDotNet.Tests.AdminApi
             Assert.IsNull(result.Info.Ocr.AdvOcr.Data);
             Assert.AreEqual("Failed to process request", result.Info.Ocr.AdvOcr.ErrorMessage);
         }
+
+        [Test]
+        public void TestGetResourceCreatedBy_WithAllFields()
+        {
+            const string accessKey  = "123456789012345";
+            const string customId   = "user@example.com";
+            const string externalId = "abc123def456ghi789jkl012mno345";
+
+            var responseData = GetIdentityResponse(
+                @"{ ""access_key"": """ + accessKey + @""", ""custom_id"": """ + customId + @""", ""external_id"": """ + externalId + @""" }");
+
+            var localCloudinaryMock = new MockedCloudinary(responseData);
+            var result = localCloudinaryMock.GetResource("identity_test_id");
+
+            Assert.IsNotNull(result.CreatedBy, "CreatedBy should not be null");
+            Assert.AreEqual(accessKey,  result.CreatedBy.AccessKey);
+            Assert.AreEqual(customId,   result.CreatedBy.CustomId);
+            Assert.AreEqual(externalId, result.CreatedBy.ExternalId);
+
+            Assert.IsNotNull(result.UploadedBy, "UploadedBy should not be null");
+            Assert.AreEqual(accessKey,  result.UploadedBy.AccessKey);
+            Assert.AreEqual(customId,   result.UploadedBy.CustomId);
+            Assert.AreEqual(externalId, result.UploadedBy.ExternalId);
+        }
+
+        [Test]
+        public void TestGetResourceCreatedBy_WithAccessKeyOnly()
+        {
+            const string accessKey = "987654321098765";
+
+            var responseData = GetIdentityResponse(@"{ ""access_key"": """ + accessKey + @""" }");
+
+            var localCloudinaryMock = new MockedCloudinary(responseData);
+            var result = localCloudinaryMock.GetResource("identity_test_id");
+
+            Assert.AreEqual(accessKey, result.CreatedBy.AccessKey);
+            Assert.IsNull(result.CreatedBy.CustomId);
+            Assert.IsNull(result.CreatedBy.ExternalId);
+        }
+
+        [Test]
+        public void TestGetResourceCreatedBy_WithoutIdentity()
+        {
+            var responseData = CommonJsonPrefix
+                .Replace("REPLACE_PUBLIC_ID", "identity_test_id")
+                + CommonJsonSuffix;
+
+            var localCloudinaryMock = new MockedCloudinary(responseData);
+            var result = localCloudinaryMock.GetResource("identity_test_id");
+
+            Assert.IsNull(result.CreatedBy);
+            Assert.IsNull(result.UploadedBy);
+        }
+
+        private static string GetIdentityResponse(string identityJson)
+        {
+            return @"
+            {
+              ""public_id"": ""identity_test_id"",
+              ""created_at"": ""2025-02-11T21:22:39Z"",
+              ""created_by"": " + identityJson + @",
+              ""uploaded_by"": " + identityJson + @"
+            }";
+        }
     }
 }

@@ -123,6 +123,18 @@ namespace CloudinaryDotNet.Actions
         public string DerivedNextCursor { get; set; }
 
         /// <summary>
+        /// Gets or sets identity data of asset creator.
+        /// </summary>
+        [DataMember(Name = "created_by")]
+        public IdentityInfo CreatedBy { get; set; }
+
+        /// <summary>
+        /// Gets or sets identity data about resource was uploaded.
+        /// </summary>
+        [DataMember(Name = "uploaded_by")]
+        public IdentityInfo UploadedBy { get; set; }
+
+        /// <summary>
         /// Gets or sets the details of the asset last updated time.
         /// </summary>
         [DataMember(Name = "last_updated")]
