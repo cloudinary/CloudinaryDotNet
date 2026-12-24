@@ -151,6 +151,31 @@ namespace CloudinaryDotNet.Tests.SearchApi
             Assert.AreEqual(externalId, resource.UploadedBy.ExternalId);
         }
 
+        [TestCase("2026-05-10T12:40:00Z")]
+        [TestCase("2026-05-10T12:40:00+00:00")]
+        [TestCase("2026-05-10T14:40:00+02:00")]
+        public void TestCreatedAtIsUtcInEveryOffset(string createdAt)
+        {
+            var responseJson = JsonConvert.SerializeObject(new
+            {
+                total_count = 1,
+                time = 10,
+                resources = new[]
+                {
+                    new
+                    {
+                        public_id  = "created_at_test_id",
+                        created_at = createdAt,
+                    }
+                }
+            });
+
+            var cloudinary = new MockedCloudinary(responseJson);
+            var result = cloudinary.Search().Execute();
+
+            Assert.AreEqual("05/10/2026 12:40:00", result.Resources.First().CreatedAt);
+        }
+
         [Test]
         public void TestCreatedByAccessKeyOnlyDeserializes()
         {
