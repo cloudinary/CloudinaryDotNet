@@ -1,4 +1,5 @@
-﻿using CloudinaryDotNet.Actions;
+﻿using System;
+using CloudinaryDotNet.Actions;
 using NUnit.Framework;
 
 namespace CloudinaryDotNet.Tests.AdminApi
@@ -98,6 +99,17 @@ namespace CloudinaryDotNet.Tests.AdminApi
                 ""data"": ""Failed to process request""
               }
             }
+          }
+        }
+        ";
+
+        // "created_at" and "last_updated.updated_at" share one date
+        private const string DateResponse = @"
+        {
+          ""public_id"": ""date_test_id"",
+          ""created_at"": ""REPLACE_DATE"",
+          ""last_updated"": {
+            ""updated_at"": ""REPLACE_DATE""
           }
         }
         ";
@@ -247,6 +259,43 @@ namespace CloudinaryDotNet.Tests.AdminApi
               ""created_by"": " + identityJson + @",
               ""uploaded_by"": " + identityJson + @"
             }";
+        }
+
+        [TestCase("2025-03-01T10:00:00Z")]
+        [TestCase("2025-03-01T10:00:00+00:00")]
+        [TestCase("2025-03-01T12:00:00+02:00")]
+        public void TestGetResourceCreatedAt_IsUtcInEveryOffset(string date)
+        {
+            var localCloudinaryMock = new MockedCloudinary(DateResponse.Replace("REPLACE_DATE", date));
+            var result = localCloudinaryMock.GetResource("date_test_id");
+
+            Assert.AreEqual("03/01/2025 10:00:00", result.CreatedAt);
+        }
+
+        [TestCase("2025-03-01T10:00:00Z")]
+        [TestCase("2025-03-01T10:00:00+00:00")]
+        [TestCase("2025-03-01T12:00:00+02:00")]
+        public void TestGetResourceLastUpdated_IsUtcInEveryOffset(string date)
+        {
+            var localCloudinaryMock = new MockedCloudinary(DateResponse.Replace("REPLACE_DATE", date));
+            var result = localCloudinaryMock.GetResource("date_test_id");
+
+            Assert.AreEqual(DateTimeKind.Utc, result.LastUpdated.UpdatedAt.Kind);
+            Assert.AreEqual(new DateTime(2025, 3, 1, 10, 0, 0, DateTimeKind.Utc), result.LastUpdated.UpdatedAt);
+        }
+
+        [TestCase("2025-03-01T10:00:00Z")]
+        [TestCase("2025-03-01T10:00:00+00:00")]
+        [TestCase("2025-03-01T12:00:00+02:00")]
+        public void TestGetResourceJsonObj_IsUtcInEveryOffset(string date)
+        {
+            var localCloudinaryMock = new MockedCloudinary(DateResponse.Replace("REPLACE_DATE", date));
+            var result = localCloudinaryMock.GetResource("date_test_id");
+
+            var createdAt = (DateTime)result.JsonObj["created_at"];
+
+            Assert.AreEqual(DateTimeKind.Utc, createdAt.Kind);
+            Assert.AreEqual(new DateTime(2025, 3, 1, 10, 0, 0, DateTimeKind.Utc), createdAt);
         }
     }
 }

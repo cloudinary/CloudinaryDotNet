@@ -61,7 +61,7 @@ namespace CloudinaryDotNet.Actions
         }
 
         /// <summary>
-        /// Gets or sets date when the resource was created.
+        /// Gets or sets date when the resource was created, in UTC.
         /// </summary>
         [DataMember(Name = "created_at")]
         public string CreatedAt { get; set; }
